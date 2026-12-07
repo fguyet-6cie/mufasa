@@ -14,3 +14,7 @@ Future<List<(String, int)>> listerExercices() async => [
 Future<void> effacerExercice(String nom) async => _memoire.remove(nom);
 
 Future<void> effacerExercices() async => _memoire.clear();
+
+String? _enCours;
+Future<void> noterEnCours(String? nom) async => _enCours = nom;
+Future<String?> lireEnCours() async => _enCours;

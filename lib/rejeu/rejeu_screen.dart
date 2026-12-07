@@ -46,6 +46,24 @@ class _ExercicesScreenState extends State<ExercicesScreen> {
       // Sans cette autorisation, l'enregistrement s'arrête écran éteint.
       if (mounted) await demanderSansVeille(context, toujours: true);
     } else {
+      // On ne l'arrête que sur demande explicite de l'instructeur.
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Arrêter l\'enregistrement ?'),
+          content: const Text('L\'exercice enregistré jusqu\'ici est '
+              'gardé sur ce téléphone pour le rejeu.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Continuer d\'enregistrer')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Arrêter')),
+          ],
+        ),
+      );
+      if (ok != true) return;
       await enregistrement.arreter();
     }
     _recharger();

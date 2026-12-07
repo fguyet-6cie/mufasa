@@ -85,6 +85,8 @@ class Evenement {
 
 /// L'enregistrement en cours (un seul à la fois, sur le téléphone de
 /// l'administrateur). Les lignes sont écrites par paquets toutes les 10 s.
+/// Il ne s'arrête que si l'instructeur le demande : si Android ferme
+/// l'appli, il reprend tout seul au prochain lancement.
 class Enregistrement {
   String? _nom;
   Enregistreur? _enregistreur;
@@ -97,7 +99,7 @@ class Enregistrement {
   /// Reprend l'enregistrement après un redémarrage de l'appli.
   Future<void> reprendre() async {
     final p = await SharedPreferences.getInstance();
-    final n = p.getString('enregistrement');
+    final n = p.getString('enregistrement') ?? await lireEnCours();
     if (n != null) _ouvrir(n);
   }
 
@@ -107,6 +109,7 @@ class Enregistrement {
     final n = 'exercice-${t.year}${d(t.month)}${d(t.day)}-'
         '${d(t.hour)}${d(t.minute)}.txt';
     _ouvrir(n);
+    await noterEnCours(n);
     final p = await SharedPreferences.getInstance();
     await p.setString('enregistrement', n);
   }
@@ -134,6 +137,7 @@ class Enregistrement {
     _ecriture?.cancel();
     _nom = null;
     _enregistreur = null;
+    await noterEnCours(null);
     final p = await SharedPreferences.getInstance();
     await p.remove('enregistrement');
   }

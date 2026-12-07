@@ -50,3 +50,39 @@ Future<void> effacerExercices() async {
   final d = await _dossier();
   if (d != null && await d.exists()) await d.delete(recursive: true);
 }
+
+/// Nom de l'exercice en cours d'enregistrement, gardé aussi dans un fichier
+/// (en plus des préférences) pour reprendre à coup sûr si Android a fermé
+/// l'appli écran éteint. null pour effacer.
+Future<File?> _fichierEnCours() async {
+  try {
+    final d = await getApplicationSupportDirectory();
+    return File('${d.path}/enregistrement-en-cours');
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> noterEnCours(String? nom) async {
+  final f = await _fichierEnCours();
+  if (f == null) return;
+  try {
+    if (nom == null) {
+      if (await f.exists()) await f.delete();
+    } else {
+      await f.writeAsString(nom, flush: true);
+    }
+  } catch (_) {}
+}
+
+Future<String?> lireEnCours() async {
+  final f = await _fichierEnCours();
+  if (f == null) return null;
+  try {
+    if (!await f.exists()) return null;
+    final n = (await f.readAsString()).trim();
+    return n.isEmpty ? null : n;
+  } catch (_) {
+    return null;
+  }
+}
