@@ -29,6 +29,7 @@ import 'pions.dart';
 import 'reglages.dart';
 import 'rejeu/enregistrement.dart';
 import 'rejeu/stockage.dart';
+import 'veille.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -175,6 +176,7 @@ class _CarteScreenState extends State<CarteScreen> {
     if (mounted) await expliquerAutorisations(context);
     await initialiserNotifications();
     await _demarrerGeoloc();
+    if (mounted) await demanderSansVeille(context);
     _demarrerBoussole();
   }
 
@@ -184,6 +186,9 @@ class _CarteScreenState extends State<CarteScreen> {
     if (arriere == _enArrierePlan) return;
     _enArrierePlan = arriere;
     if (arriere) {
+      // On écrit tout de suite l'enregistrement en cours sur le téléphone,
+      // au cas où Android fermerait l'appli écran éteint.
+      enregistrement.ecrireMaintenant();
       _suiviBoussole?.cancel();
       _suiviBoussole = null;
     } else {

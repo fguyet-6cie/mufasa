@@ -151,6 +151,23 @@ class Partage extends ChangeNotifier {
     _lon = lon;
     _precision = precision;
     if (premiere) _envoyer();
+    // Mon parcours est enregistré à chaque position GPS, même sans réseau.
+    final moi = _maPosition();
+    if (moi != null) enregistrement.position(moi);
+  }
+
+  CotEvenement? _maPosition() {
+    final r = _reglages;
+    if (r == null || _lat == null) return null;
+    return CotEvenement.maPosition(
+      uid: r.uid,
+      indicatif: r.indicatif,
+      lat: _lat!,
+      lon: _lon!,
+      precision: _precision,
+      batterie: batterie,
+      place: r.place,
+    );
   }
 
   bool _doitEnvoyer() => fautEnvoyer(
@@ -174,20 +191,11 @@ class Partage extends ChangeNotifier {
   }
 
   void _envoyer() {
-    final r = _reglages;
-    if (r == null || _lat == null || _liaison == null) return;
+    final moi = _maPosition();
+    if (moi == null || _liaison == null) return;
     _dernierEnvoi = DateTime.now();
     _latEnvoyee = _lat;
     _lonEnvoyee = _lon;
-    final moi = CotEvenement.maPosition(
-      uid: r.uid,
-      indicatif: r.indicatif,
-      lat: _lat!,
-      lon: _lon!,
-      precision: _precision,
-      batterie: batterie,
-      place: r.place,
-    );
     enregistrement.position(moi);
     _liaison!.envoyer(moi.versXml());
   }

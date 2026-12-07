@@ -11,6 +11,7 @@ import '../graphiques.dart';
 import '../hierarchie.dart';
 import '../pions.dart';
 import 'enregistrement.dart';
+import '../veille.dart';
 import 'rejeu.dart';
 import 'stockage.dart';
 
@@ -42,6 +43,8 @@ class _ExercicesScreenState extends State<ExercicesScreen> {
   Future<void> _basculer(bool v) async {
     if (v) {
       await enregistrement.demarrer();
+      // Sans cette autorisation, l'enregistrement s'arrête écran éteint.
+      if (mounted) await demanderSansVeille(context, toujours: true);
     } else {
       await enregistrement.arreter();
     }

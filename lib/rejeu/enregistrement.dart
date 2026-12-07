@@ -118,6 +118,9 @@ class Enregistrement {
     _ecriture = Timer.periodic(const Duration(seconds: 10), (_) => _vider());
   }
 
+  /// Écrit tout de suite ce qui attend (appli qui passe en arrière-plan).
+  Future<void> ecrireMaintenant() => _vider();
+
   Future<void> _vider() async {
     final n = _nom;
     if (n == null || _tampon.isEmpty) return;
