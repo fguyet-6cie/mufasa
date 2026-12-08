@@ -21,6 +21,7 @@ import 'hierarchie.dart';
 import 'cartes/cartes_hors_ligne.dart';
 import 'cartes/fonds.dart';
 import 'mgrs.dart';
+import 'mise_a_jour.dart';
 import 'mode_nuit.dart';
 import 'notifications.dart';
 import 'outils_dessin.dart';
@@ -137,9 +138,9 @@ class _CarteScreenState extends State<CarteScreen> {
     _alertes = _partage.nouveauxEnnemis.listen(_alerteEnnemi);
     _cycle = AppLifecycleListener(onStateChange: _changementEtat);
     _demarrer();
-    // Alerte de mise à jour désactivée : le dépôt GitHub est privé.
-    // WidgetsBinding.instance
-    //     .addPostFrameCallback((_) => proposerMiseAJour(context));
+    // Au démarrage : nouvelle version publiée sur le dépôt public ?
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => proposerMiseAJour(context));
   }
 
   @override

@@ -1,6 +1,8 @@
 # Fabrique automatiquement l'appli Android à chaque modification du code.
 # Le fichier d'installation (APK) est publié dans « Releases » du dépôt :
 # https://github.com/fguyet-6cie/mufasa/releases/latest
+# et aussi dans le dépôt PUBLIC fguyet-6cie/mufasa-versions, où les
+# téléphones vont chercher les mises à jour (le code reste privé).
 name: Appli Android
 
 on:
@@ -61,3 +63,16 @@ jobs:
           gh release create "v0.2.${{ github.run_number }}" mufasa.apk \
             --title "MUFASA 0.2 (version ${{ github.run_number }})" \
             --notes "Fabriquée automatiquement depuis le commit ${{ github.sha }}. Sur le téléphone Android : télécharger mufasa.apk puis l'ouvrir pour l'installer."
+
+      - name: Publier l'APK pour les mises à jour des téléphones
+        env:
+          GH_TOKEN: ${{ secrets.MUFASA_VERSIONS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Secret MUFASA_VERSIONS_TOKEN absent : pas de publication dans mufasa-versions" >&2
+            exit 0
+          fi
+          gh release create "v0.2.${{ github.run_number }}" mufasa.apk \
+            --repo fguyet-6cie/mufasa-versions \
+            --title "MUFASA 0.2 (version ${{ github.run_number }})" \
+            --notes "Sur le téléphone Android : télécharger mufasa.apk puis l'ouvrir pour l'installer par-dessus l'ancienne version."

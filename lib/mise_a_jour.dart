@@ -8,9 +8,9 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Dépôt GitHub où sont publiées les versions (il doit être public pour
-/// que tout le monde puisse télécharger).
-const depotTelechargement = 'fguyet-6cie/mufasa';
+/// Dépôt GitHub PUBLIC où sont publiées les versions (seulement le fichier
+/// d'installation : le code reste dans le dépôt privé fguyet-6cie/mufasa).
+const depotTelechargement = 'fguyet-6cie/mufasa-versions';
 
 const lienTelechargement =
     'https://github.com/$depotTelechargement/releases/latest/download/mufasa.apk';
@@ -60,7 +60,7 @@ Future<void> afficherMiseAJour(BuildContext context, String tag) {
     builder: (ctx) => AlertDialog(
       icon: const Icon(Icons.system_update, size: 40),
       title: const Text('Nouvelle version disponible'),
-      content: Text('La version $tag de Mufasa est prête.\n\n'
+      content: Text('La version $tag de MUFASA est prête.\n\n'
           'Touche « Télécharger », puis ouvre le fichier mufasa.apk '
           'pour l\'installer. Tes réglages et tes dessins sont conservés.'),
       actions: [
